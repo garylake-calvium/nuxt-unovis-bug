@@ -51,7 +51,7 @@ The page renders on the server and returns HTML, just as it does in `bun dev`.
 
 ## Actual Behaviour
 
-The Nitro server throws a 500 error on every SSR request to `/` because `stylis` (a transitive dependency of `@emotion/css`, itself a dep of `@unovis/ts`) does not expose a default export in ESM context.
+The Nitro server throws a 500 error on every SSR request to `/` because `@emotion/cache` (a transitive dependency of `@emotion/css`, itself a dep of `@unovis/ts`) does not expose a default export in ESM context. If you fix only `@emotion/cache` it will do it for `stylis` too.
 
 ## Workaround
 
@@ -72,15 +72,6 @@ This forces Nuxt to bundle these packages through Vite's CommonJS → ESM transf
 Make sure to install dependencies:
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
 # bun
 bun install
 ```
@@ -90,15 +81,6 @@ bun install
 Start the development server on `http://localhost:3000`:
 
 ```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
 # bun
 bun run dev
 ```
@@ -108,15 +90,6 @@ bun run dev
 Build the application for production:
 
 ```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
 # bun
 bun run build
 ```
@@ -124,15 +97,6 @@ bun run build
 Locally preview production build:
 
 ```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
 # bun
 bun run preview
 ```
