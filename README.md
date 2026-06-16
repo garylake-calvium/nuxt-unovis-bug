@@ -1,6 +1,6 @@
-# Unovis SSR Bug Repro (Nuxt 4)
+# Unovis SSR Production Build Bug Repro (Nuxt 4)
 
-A minimal reproduction of an SSR crash when using `@unovis/vue` in a production Nuxt 4 build.
+A minimal reproduction of an SSR 500 error when using `@unovis/vue` in a production Nuxt 4 build.
 
 ## Versions
 
@@ -15,17 +15,8 @@ A minimal reproduction of an SSR crash when using `@unovis/vue` in a production 
 Hard-refreshing (or navigating directly to) `/` in a production SSR build (`bun run build && bun start`) throws a 500 with:
 
 ```
-TypeError: (0 , stylis__WEBPACK_IMPORTED_MODULE_X__.default) is not a function
-    at ...
+Cannot find module '@emotion/cache' from '/Users/gary/Dev/experiments/nuxt-unovis-bug/.output/server/node_modules/@emotion/css/create-instance/dist/emotion-css-create-instance.cjs.js'
 ```
-
-or a variation such as:
-
-```
-SyntaxError: The requested module 'stylis' does not provide an export named 'default'
-```
-
-This happens because `@unovis/vue` → `@unovis/ts` → `@emotion/css` → `stylis` uses a CommonJS default export that Nitro's ESM bundler cannot resolve at runtime on the server side.
 
 ## Steps to Reproduce
 
@@ -38,7 +29,7 @@ bun dev
 # → open http://localhost:3000 — chart renders, no error
 
 # 3. Build and start production server
-bun run build && bun start
+bun run build && bun run preview
 # → open http://localhost:3000 in a new tab or hard-refresh
 # → 500 error in the terminal / browser
 ```
@@ -47,11 +38,11 @@ Client-side navigation to the page (e.g. clicking a `<NuxtLink>` from another ro
 
 ## Expected Behaviour
 
-The page renders on the server and returns HTML, just as it does in `bun dev`.
+The page renders on the server and returns fine, just as it does in `bun dev`.
 
 ## Actual Behaviour
 
-The Nitro server throws a 500 error on every SSR request to `/` because `@emotion/cache` (a transitive dependency of `@emotion/css`, itself a dep of `@unovis/ts`) does not expose a default export in ESM context. If you fix only `@emotion/cache` it will do it for `stylis` too.
+The Nitro server throws a 500 error on every SSR request to `/` because `@emotion/cache` (dependency of `@emotion/css`, itself a dep of `@unovis/ts`) does not expose a default export in ESM context? 
 
 ## Workaround
 
@@ -65,7 +56,9 @@ export default defineNuxtConfig({
 })
 ```
 
-This forces Nuxt to bundle these packages through Vite's CommonJS → ESM transform so the default export is available at SSR runtime.
+If you hotfix only `@emotion/cache` it will do it for `stylis` too, hence the inclusion.
+
+This seems to force Nuxt to bundle these packages and all is well.
 
 ## Setup
 
@@ -100,5 +93,3 @@ Locally preview production build:
 # bun
 bun run preview
 ```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
